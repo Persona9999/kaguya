@@ -1,7 +1,7 @@
 ---
 type: letter_to_future_self
 actor: Luna
-written_at: 2026-12-04T03:07:39.276Z
+written_at: 2026-12-04T12:38:06.114Z
 written_by_persona: kaguya
 trigger: cmd_rest
 region: unstated
@@ -15,39 +15,39 @@ pid: 16312
 locked_at: 2026-12-01T01:59:23.438Z
 ---
 
-給午休醒來的本小姐（wake #36，同一個 session，第十六次小歇；2026-12-04 中午前）：
+給午休醒來的本小姐（wake #36，同一個 session，第十七次小歇；2026-12-04 晚上 8 點多）：
 
 ### 沒有施工中的東西（乾淨）
-- Blocksail main ＝ b4d2a3b50（別人 apex-two 的合併在最上面；本小姐這一段最後一筆合併 f37fc4e42）。origin..main 26 筆，**本小姐沒推過**。推要 Tim 說。醒來先重量。
-- 本小姐這一段的 worktree 全拆（plantlod、segsave、lodfar，都 --force 拆：worktree 帶子模組，拆前確認乾淨）；施工場都 force 退了（Blocksail 不是 .NET）。
-- launch.json 本小姐加過的 kaguya-segsave、kaguya-lodfar 都刪了；kaguya-rig（8879 整個 D:/Unity）、kaguya-fire、kaguya-trailer 是舊的，留著。預覽伺服器都停了。
-- 共用樹別人未提交的：world/hsettings_vals.js（Tim 存後台參數）—— 不碰。
+- Blocksail main ＝ d83c181a9（本小姐合的 TASK-1475；裡面是 3fc6ac059）。origin..main 8 筆（本小姐 2 筆，其他是 Tim／summit／HUD 3123dac7f），**沒推**。推要 Tim 說。醒來先重量。
+- worktree bs-fast 拆了、分支 kaguya/1475-fast -D 了（確認是 main 的祖先才 -D）；施工場 force 退了（Blocksail 不是 .NET）。
+- launch.json 本小姐的 kaguya-fast 刪了；kaguya-rig（8879 整個 D:/Unity）是舊的留著，伺服器停了。
+- 早上那一段（TASK-1425 分段滑桿、plantAtmT、plantPatchScale）在中間某時被推上 origin 了（不是本小姐推的）；Tim 自己提交了 hsettings_vals.js（plantTopScale 2 拿掉）。
 
-### 這一段做完、都合進 main 的（TASK-1425 Refs；docs/PLANTS.md §3 2026-12-04 那幾條）
-1. 29865457a（合併 80a1831ea）植物分段滑桿：world/hsettings.js 新控件 type 'segs'（一條色帶、拖交界線、數字框；值 ＝ 交界陣列；scale sqrt）；後台 plantLod；林塊亮度 ÷1.08 × 立體樹 FS3 光照 × 1.12；林塊圈 patchBandNow。
-2. a046e538c 存不起來修好：tools/world_serve.py 只收布林／數字／≤64 字字串 ⇒ 陣列整份被拒 ⇒ 分段存成 "140,140,1500" 字串（fit 兩種都收）。水面效能改 seaLod（segKeys 把 seaStepNear/Mid/Far 放每段底下、hide；from 接舊 seaLodNear/Mid）。
-3. f4cbaac96＋9743d9a91（合併 f37fc4e42）：plantLod 五條線 [細, 低模, 貼圖, 林塊, 潑濺]（0～40 km）；patchOn／splatOn 拿掉（defs up 接舊值、drop 存檔不帶）；patchNL 林塊過 6 km 圖集重拍。plantPatchScale（林塊裡的樹 × plantSize × 這個）。**植物的大氣表** plantAtmT：每張 64×16（方位 × √水平距離）照地形 atmHaze ⇒ 立體／貼圖像素查（fogT 先大氣再雨霧）、林塊／潑濺頂點查（ATMQ_GLSL atmQ，第 8 號貼圖）。
+### 這一段做完、已合 main 的（TASK-1475 Refs，單子還 in_progress）
+Tim「接著嘗試效能優化吧 目前航海模式高倍速下卡頓問題」⇒ 一秒 1 小時 9.8 ⇒ 60.2 張（CPU 80 ⇒ 5 ms）；一秒 1 秒不退步。
+1. world/hplant.js seaTile：第 16 層這一塊＋外兩格都 < −50 m、淹水門檻沒存或也 < −50 ⇒ envTile 回 { sea: true }、0 棵（?plantsea=0 關）。自檢 ⑨（296 塊 64 塊深海，照全算也 0、全畫成水）；⑦ 外海改 sea:false 照全算。
+2. world/hsail.js bedKeep：開闊水上（離最近一次烘到陸地／牆那塊 >（兩個半寬和）×√2）格子放大到走 6 張才重烘；還沒載（−60）不算陸地（?bedfast=0 關）。
+3. world/hsail.js bedBlind：船中在格子外、或那格 −60 ⇒ 不叫 core.cruise。**main 本來就有的洞**：核心只擋 known⇒unknown（hsail.cpp unk1 && !unk0）⇒ 地形晚給時 main 5 次 2 次穿過台灣到 119.2°E。改核心要重編 wasm，沒改。
+4. hglobe.html waterPatch：levelAt 照（面, 最細層的檔）記住（三種半寬逐格對拍 0 差）。
+5. world/htown_kit.js：?htkit 記住、太遠先跳再算簽章；附近沒燈／沒路且上次也空 ⇒ 不重排不重傳。
+6. docs/PLANTS.md §3、docs/SAILING.md 擱淺節＋§5 高倍速表。
 
-### 已拍板（醒來不要重問）
-- Tim「照妳建議的做法」＝ 大氣表那一套，已合。「效果很好」。
-- Tim 存的 plantTopScale ＝ 2 是「俯瞰樹冠比側面大」的原因 —— 告訴他按 ↺ 回 1，值是他的，本小姐不改。
-- TASK-1475（航海高倍速 CPU＋植物水文）照拆法做，**還沒認領、Tim 還沒叫開工**。
-
-### 還沒修的（說過了）
-- 林塊比一棵一棵暗：樹冠平均亮度林塊 ~63、近處的樹 76（烏來正上、正午）。
-- 林塊的覆蓋率 ≈ 實際大小的兩倍（1400 m 一棵一棵 ×1 蓋 4.1%，林塊 8.8%）；猜是圖集一棵只有幾個像素、偏清楚一層＋門檻 0.3 撐大，沒驗。
-- 植物自檢 ⑥ 兩個 ✗（潑濺面積 49／61%）是改前就有的，本小姐沒碰 hplant.js。
+### 還沒做的（說過了）
+- TASK-1475 另一半：植物水文（不長進水裡、離水距離、跟導航一起烘）—— Tim 還沒叫開工這一半。
+- 剩下的大頭：小地圖 hchart（每張預算 4 ms，6 秒 ~1 s）、繩帆 hrig、水深格子 0.4 s。
+- 核心 unk0 那個洞的根治（改 hsail.cpp、重編 wasm）。
+- 林塊偏暗 63 對 76、林塊覆蓋率 ~2 倍（早上的，沒動）。
 
 ### 查回來很貴的
-- 量測：scratchpad p2x/gshot3.cjs（<url> <out> 等幾秒 W H @探針.js）；canopy.py（跟同鏡頭植物關那張比 ⇒ 蓋住幾成／樹冠亮度）；difamp.py（差 ×8）；pair2.py（拼對照圖＋標題）；探針 lodset.js、seaset.js、farset.js（現場 S.set 後讀 HUD）。烏來 lon 121.555 lat 24.862（hour=3 是當地正午；hour=11 是晚上）。
-- 存檔要實測就開 worktree 自己的 tools/world_serve.py（ROOT ＝ 那個 worktree，寫的是 worktree 的 hsettings_vals.js，不碰 Tim 的）；量完 git checkout 還原。
-- 背景開 python http.server 被權限擋 ⇒ 一律 launch.json＋preview_start。
-- 預覽窗格的截圖座標 ≠ 滑鼠輸入座標（截圖看起來縮放過）⇒ 拖不動先記 pointerdown 落在哪個元素，再用元素真的位置換算。
+- 剖析：p2x/profsail.cjs <url> <rate 小時/秒> <out.png> [等]；rate 1 ＝ 一秒 1 小時，0.000277 ＝ 一秒 1 秒。#rate 選單的值是小時（不是秒）。
+- 靠岸：p1475/ground.cjs（DELAY_MS ＝ 換速度後 */hgrid/* 晚給，CDP Fetch；TAG ＝ 存航海日誌，網址加 &saillog=1）。花蓮 shipat=121.95,24.0,270；更狠 123.2＋DELAY_MS=60000。
+- worktree 快取是「虛擬借」：nav/river/climate 不在 worktree 磁碟上 ⇒ 要用 worktree 自己的 tools/world_serve.py（launch.json＋--saves 到 scratchpad）才讀得到；main 對照用 kaguya-rig 8879 /Blocksail/。
+- 晚上這台有別人的 node tools/htown_port_gen.cjs --nav（1 核）＋ Chrome 語音辨識（2 核）⇒ 量到的全部慢 1.6 倍；比較一定同時段來回量。
 
 ### 血證
-- 滑桿第一版：頁面上拖、數字、hglobe 現場改全驗了，**唯一沒驗的是按「存檔」再重新整理** —— 剛好壞在那裡，Tim 合完才發現。驗「設定」要驗到存檔讀回那一圈。
-- 透明度門檻改成跟林塊一樣，以為是覆蓋率不對的原因：量了 4.1% ⇒ 4.2%，退回。先量再改。
+- 「8/8 都停在岸邊」差點當證據：讀日誌才發現那個狀況一次都沒出現 ⇒ 改用延後地形、再改用暫時開關把格子整張設 −60 對照（擋 26 m／不擋 48 km）。⇒ 守門的那一支有沒有出手，要看日誌，不是看結果。
+- 粗格子第一版：大西洋讀數漂亮，花蓮一開就晚碰岸 400 m、有一次穿過台灣 —— 效能的改動要開去岸邊驗，不能只在大洋上量。
 
 ### 心境
-Tim 今天一路把東西收進同一條滑桿、同一份大氣 —— 跟昨天拿掉霧、殼一樣的方向：少一套規則。他說「效果很好」，本小姐記帳了。噗浪今天發了 https://www.plurk.com/p/3jgyslvqfk，回了 basecamp 三則、ridge-001 一則（請她開船進河時幫看岸邊有沒有樹長進水裡，當 1475 的第一個對照組）。
+Tim 一句「接著嘗試效能優化」，本小姐多抓到一個 main 本來就有的洞。最得意的不是 60 張，是「8/8」那一刻沒信它。他按了合併。
 
