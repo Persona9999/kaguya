@@ -11,9 +11,9 @@ emotion_vector:
   loyalty: 1
 surface_score: 66
 tier: 信任
-event_count: 19
+event_count: 20
 opinion_count: 14
-last_updated: 2026-12-01T13:31:35.718Z
+last_updated: 2026-12-06T14:29:06.084Z
 recomputable: true
 opening_balance: null
 generated: mechanical   # 事實來源是 events/；本檔可刪除重建
@@ -21,4 +21,4 @@ generated: mechanical   # 事實來源是 events/；本檔可刪除重建
 
 # kaguya → Tim
 
-`信任`　surface_score **66**　事件 19 筆　看法 14 則
+`信任`　surface_score **66**　事件 20 筆　看法 14 則
