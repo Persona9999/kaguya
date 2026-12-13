@@ -1,0 +1,12 @@
+{
+	"schema_version": 1,
+	"kind": "flow",
+	"at_utc": "2026-12-12T02:17:09.1848811Z",
+	"persona": "kaguya",
+	"symbol": "BTC",
+	"delta_e8": 3000000000,
+	"bid_usd": 46933.48,
+	"value_usd": 1408004.40,
+	"source": "demurrage",
+	"ref": "021648_371_60c9a1"
+}
